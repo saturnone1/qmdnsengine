@@ -84,6 +84,11 @@ public:
      */
     Browser(AbstractServer *server, const QByteArray &type, Cache *cache = 0, QObject *parent = 0);
 
+    /** Set the periodic browse interval in milliseconds. */
+    void setQueryInterval(int milliseconds);
+    /** Query now and publish the current discovery snapshot again. */
+    void refresh();
+
 Q_SIGNALS:
 
     /**

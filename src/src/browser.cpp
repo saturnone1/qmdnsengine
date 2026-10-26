@@ -322,3 +322,15 @@ Browser::Browser(AbstractServer *server, const QByteArray &type, Cache *cache, Q
       d(new BrowserPrivate(this, server, type, cache))
 {
 }
+
+void Browser::setQueryInterval(int milliseconds)
+{
+    d->queryTimer.setInterval(qMax(1000, milliseconds));
+}
+
+void Browser::refresh()
+{
+    d->onQueryTimeout();
+    const auto services = d->services;
+    for (const auto &service : services) emit serviceUpdated(service);
+}

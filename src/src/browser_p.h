@@ -44,6 +44,7 @@ class Record;
 
 class BrowserPrivate : public QObject
 {
+    friend class Browser;
     Q_OBJECT
 
 public:
