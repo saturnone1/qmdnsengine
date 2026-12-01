@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Qt build inputs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev
+      - name: Build and test Qt library
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cmake -S . -B build
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+
+  ci-gate:
+    name: CI Gate
+    if: ${{ always() }}
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all CI jobs to pass
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1
