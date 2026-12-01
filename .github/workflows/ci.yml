@@ -24,9 +24,9 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          cmake -S . -B build
+          cmake -S . -B build -DBUILD_TESTS=ON
           cmake --build build --parallel 2
-          ctest --test-dir build --output-on-failure
+          ctest --test-dir build --output-on-failure --no-tests=error --timeout 60
 
   ci-gate:
     name: CI Gate
